@@ -53,15 +53,23 @@ function goalItems(r, bank) { // chapters of one goal share its time
   const lv = goalLevels(r); return lv.map((level, n) => ({ level, bank, get own() { return this.bank.own; }, set own(v) { this.bank.own = v; }, planned: r.h * 60, goal: r.t, row: r, part: n, parts: lv.length, ai: !!recipes[keyOf(r)] }));
 }
 const retuned = l => tuned[l.name] && l.play ? levelOf({ ...l.recipe, trouble: tuned[l.name] }) : l;
-const [BED, BUS, ROOM, SLEEP] = LEVELS.filter(l => l.recipe !== GYM);
-function buildDay(plan) { // the things you planned, and the things you forgot
-  const items = [{ level: BED, own: 0 }];
-  const lv = plan.map(r => goalItems(r, { own: r.h * 60 })), bus = lv.flat().some(q => q.level.recipe.world === 'road') ? ROOM : retuned(ROAD); // don't make them catch it twice
-  plan.forEach((r, i) => { if (i === 1) items.push({ level: bus, own: 0 }); if (i === 3 && bus !== ROOM) items.push({ level: ROOM, own: 0 }); items.push(...lv[i]); });
+const [BED, SLEEP] = LEVELS;
+const surpriseItem = s => ({ level: retuned(levelOf(s.level)), own: 0, alert: s, ai: !!s.ai });
+function buildDay(plan) { // the things you planned, and the things that happen to you anyway
+  const goals = plan.map(r => goalItems(r, { own: r.h * 60 })), n = plan.length > 2 ? 2 : 1, extra = pickSurprises(n, goals.flat().map(q => q.level.recipe.world)).map(surpriseItem), items = [{ level: BED, own: 0 }];
+  goals.forEach((g, i) => { items.push(...g); if (i === 0) items.push(extra[0]); if (i === 1 && extra[1]) items.push(extra[1]); });
   items.push({ level: SLEEP, own: REST, rest: true }); return items;
 }
+// Ask the AI for interruptions that would really derail this particular day.
+async function orderSurprises(day, plan) {
+  const slots = day.items.filter(q => q.alert), a = await ask({ type: 'surprise', count: slots.length, plan: plan.map(r => r.t), avoid: usedSurprises }); if (!a || !Array.isArray(a.surprises)) return;
+  for (let n = 0; n < slots.length; n++) {
+    const s = a.surprises[n]; let level = s && s.level && !['story', 'building'].includes(s.level.world) ? cleanAny(s.level) : null; if (level && level.world === 'trail') level = await proveTrail(level); if (!level || D !== day) continue;
+    const at = day.items.indexOf(slots[n]); if (at <= D.i) continue; const q = surpriseItem({ from: String(s.from || 'Unknown number').slice(0, 22), text: String(s.text || 'Can you come? Now.').slice(0, 110), level, ai: true }); day.items[at] = q; day.levels = day.items.map(o => o.level); usedSurprises = usedSurprises.concat(level.name).slice(-5);
+  }
+}
 function newDay(day, items, spare, moved) {
-  D = { day, items, spare, moved: moved || {}, i: 0, res: [], tries: 1, got: [], at: null, lands: {}, waits: {}, deaths: {}, keep: $('keep').checked }; D.levels = items.map(q => q.level); enter(); order(D);
+  D = { day, items, spare, moved: moved || {}, i: 0, res: [], tries: 1, got: [], at: null, lands: {}, waits: {}, deaths: {}, keep: $('keep').checked }; D.levels = items.map(q => q.level); enter(); order(D); if (lastPlan.length) orderSurprises(D, lastPlan);
 }
 // Ask the AI for each goal while you play the earlier ones. The bot checks each before it goes in.
 async function order(day) {
@@ -75,7 +83,10 @@ function spend(dt) {
   else { const next = !q.planned && !q.rest && D.items.slice(D.i + 1).find(n => n.planned && n.own > 25); if (next) next.own -= dt; else D.out = true; }
   if (!q.planned && !q.rest && D.used > 75) D.out = true;
 }
-function enter() { D.used = 0; D.out = false; D.tries = 1; D.got = []; D.at = null; D.state = null; attempt(); mode = 'play'; show(null); hud(); }
+function enter() { D.used = 0; D.out = false; D.tries = 1; D.got = []; D.at = null; D.state = null; attempt(); mode = 'play'; show(null); hud(); if (item().alert) interrupt(item().alert); }
+function interrupt(s) { // the phone rings; the clock waits until you answer
+  mode = 'alert'; $('af').textContent = s.from; $('at').textContent = s.text; show('alert'); sound('buzz'); setTimeout(() => sound('buzz'), 350); $('ago').focus();
+}
 function sync() { if (D.keep) { D.got = W.got.slice(); D.at = W.at; if (W.state) D.state = W.state; } }
 function attempt() { start(D.levels[D.i], D.moved[D.levels[D.i].name], { got: D.got, at: D.at, state: D.state }); }
 const note = (o, v) => (o[D.i] = o[D.i] || []).push(...v);
@@ -147,6 +158,7 @@ function tick(t) {
   }
   draw(); requestAnimationFrame(tick);
 }
+$('ago').onclick = () => { mode = 'play'; acc = 0; pressed = false; show(null); };
 $('play').onclick = openPlan; $('add').onclick = () => { rows.push({ t: '', idea: '', h: Math.min(1, free()) }); drawPlan(true); };
 $('go').onclick = () => {
   const plan = rows.filter(r => r.t.trim()).map(r => ({ t: r.t.trim(), h: r.h, idea: r.idea })); if (!plan.length) { $('spare').textContent = 'Add at least one thing first.'; return; }

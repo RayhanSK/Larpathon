@@ -1,5 +1,5 @@
 // Runs on Vercel. Keys stay here; the browser only ever sees finished recipes.
-import { SYSTEM, TOMORROW } from './_prompt.js';
+import { SYSTEM, SURPRISE, TOMORROW } from './_prompt.js';
 export const config = { maxDuration: 60 };
 const cache = new Map();
 // Free models, tried in this order. One without a key is skipped, so any single key is enough.
@@ -35,6 +35,11 @@ export default async function handler(req, res) {
       const key = (goal + '|' + idea).toLowerCase(); if (cache.has(key)) return res.json(cache.get(key));
       const a = await think(SYSTEM, `Goal: ${JSON.stringify(goal)}${idea ? `\nThey played this level and asked for a change: ${JSON.stringify(idea)}` : ''}`, a => WORLDS[a.world] && Array.isArray(WORLDS[a.world](a)));
       if (cache.size < 500) cache.set(key, a); return res.json(a);
+    }
+    if (b.type === 'surprise') {
+      const list = v => (Array.isArray(v) ? v : []).slice(0, 5).map(x => String(x).slice(0, 60)), n = b.count === 1 ? 1 : 2;
+      const a = await think(SYSTEM + SURPRISE, `Their plan for today: ${JSON.stringify(list(b.plan))}\nInterruptions they've already had, so don't repeat them: ${JSON.stringify(list(b.avoid))}\nWrite ${n}.`, a => Array.isArray(a.surprises) && a.surprises.length && a.surprises.every(s => s.level && WORLDS[s.level.world]));
+      return res.json({ surprises: a.surprises.slice(0, n) });
     }
     if (b.type === 'tomorrow') {
       const log = (Array.isArray(b.log) ? b.log : []).slice(0, 9), a = await think(TOMORROW, JSON.stringify(log).slice(0, 9000), a => Array.isArray(a.changes));

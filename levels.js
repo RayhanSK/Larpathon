@@ -13,29 +13,6 @@ const LEVELS = [
     const g = k.goal(890, FLOOR - 84, 40, 84, 'door');
     k.when(p => p.x > 838, p => { g.open = 1; p.vx = -430; p.vy = -230; p.on = null; p.stun = .35; sound('thud'); g.off = true; k.after(.5, () => g.off = false); });
   } },
-{ old: true, name: 'Catch the bus', miss: 'Missed the bus', from: 480, to: 540, width: 1560, look: { sky: '#b5e3f2', far: '#8fcbe0', ink: '#1f3a4d', hot: '#f0a202' },
-  build(k) {
-    k.solid(-20, FLOOR, 310, 100); k.solid(385, FLOOR, 95, 100); k.solid(545, FLOOR, 155, 100); k.solid(800, FLOOR, 250, 100); k.solid(1160, FLOOR, 420, 100);
-    k.start(50, FLOOR); [60, 420, 900, 1250].forEach((x, i) => k.prop('building', x, FLOOR, { h: 170 + i * 37 % 110 })); k.prop('pole', 620, FLOOR);
-    const lid = k.solid(480, FLOOR, 65, 12, { kind: 'lid' });
-    lid.step = () => k.after(.07, () => { k.move(lid, { y: 640 }, .4, drop); sound('click'); });
-    const bus = k.goal(850, FLOOR - 104, 190, 104, 'bus'); bus.door = 1;
-    k.when(p => p.x > 800, () => { bus.off = true; sound('honk'); k.move(bus, { x: 1350 }, 1.5, u => u * u * (3 - 2 * u)); k.after(1.5, () => bus.off = false); });
-    k.when(p => p.x > 850 && p.on, () => { sound('honk'); const s = k.haz(380, FLOOR - 36, 62, 36, 'scooter', { v: 470 }); k.when(() => s.x > 1062, () => { k.move(s, { y: 640 }, .5, drop); }); });
-    k.when(p => p.x > 1175 && p.on, () => { sound('honk'); k.haz(1175 + 520, FLOOR - 36, 62, 36, 'scooter', { v: -330 }); });
-  } },
-{ name: 'Find the right room', miss: 'Never found the room', from: 570, to: 630, look: { sky: '#fbe9a9', far: '#eed27d', ink: '#4a3222', hot: '#1f8a70' },
-  build(k) {
-    k.solid(0, FLOOR, 800, 100); k.solid(890, FLOOR, 70, 100); k.start(120, FLOOR);
-    const lift = k.solid(800, FLOOR, 90, 14, { kind: 'lift' }); k.prop('lift', 800, FLOOR);
-    k.when(p => p.x > 812 && p.x < 858 && p.on === lift, () => { sound('ding'); k.after(.16, () => { k.move(lift, { y: 700 }, .45, drop); }); });
-    k.solid(215, 368, 95, 16, { kind: 'step' }); k.solid(355, 298, 95, 16, { kind: 'step' });
-    const loose = k.solid(495, 232, 80, 16, { kind: 'step' });
-    const fall = () => { k.after(.2, () => { sound('click'); k.move(loose, { y: 640 }, .5, drop); k.after(1.6, () => { k.move(loose, { y: 232 }, .01); k.after(.05, () => loose.step = fall); }); }); }; loose.step = fall;
-    k.solid(625, 172, 140, 16, { kind: 'step', ice: true }); k.prop('wet', 745, 172); k.solid(840, 172, 120, 16, { kind: 'step' });
-    const g = k.goal(900, 172 - 74, 38, 74, 'door'); g.no = '204';
-    k.when(p => p.x > 822 && p.y < 172, () => { sound('ding'); g.off = true; W.sign = { x: 868, y: 62, t: 'Moved to 004' }; k.prop('shut', g.x, g.y); k.after(.1, () => { Object.assign(g, { x: 40, y: FLOOR - 74, no: '004', off: false }); }); });
-  } },
 { name: 'Get some sleep', miss: 'Up till 3', from: 1350, to: 1410, look: { sky: '#39427a', far: '#2f3768', ink: '#12142c', hot: '#ffd166' },
   build(k) { // the same room, exactly as you left it this morning
     k.solid(0, FLOOR, 960, 100); k.solid(30, 398, 160, 42, { kind: 'bed' }); k.start(892, FLOOR);

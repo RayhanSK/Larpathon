@@ -55,4 +55,3 @@ function placeFrom(r, from = 780) {
     if (got.length === r.stations.length) W.allDone();
   } };
 }
-LEVELS.splice(3, 0, placeFrom(GYM, 1080));

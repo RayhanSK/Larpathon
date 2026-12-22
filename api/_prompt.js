@@ -75,6 +75,17 @@ EXAMPLE 4. Goal: "sister's mehendi at home tonight"
 {"world":"story","line":"Buy it, carry it home and have the room ready before the guests come.","miss":"The guests came first","look":"pink","chapters":[{"world":"shop","name":"Buy the mehendi things","miss":"Forgot the cones","look":"sand","items":[{"name":"Marigolds","icon":"🌼","fragile":false},{"name":"Bangles","icon":"⭕","fragile":true},{"name":"Sweets","icon":"🍬","fragile":false},{"name":"Fairy lights","icon":"💡","fragile":true}],"late":{"name":"More cones","icon":"🍦"},"from":"Didi","trouble":["queue","text","soldout","machine"]},{"world":"setup","name":"Get the room ready","miss":"Still on the ladder","look":"pink","place":"Living room","who":"Didi","indoors":true,"items":[{"name":"Floor mat","icon":"🧺","food":false},{"name":"Marigolds","icon":"🌼","food":false},{"name":"Sweets","icon":"🍬","food":true},{"name":"Fairy lights","icon":"💡","food":false},{"name":"Bangles","icon":"⭕","food":false}],"trouble":["dog","forgot","ball"]}]}
 Don't reuse the objects from the examples unless the goal truly needs them.`;
 
+export const SURPRISE = `
+
+THIS TIME, instead of a level for a goal, write INTERRUPTIONS: things the person did not plan that take over part of their day anyway.
+Think about what really derails a day like theirs. Mum sends you out for milk because guests came. The cab is stuck in a jam, so you get down and walk. A bill is due today. The neighbour says water is coming through the ceiling. A friend needs you right now.
+- Each must come from a real person or cause, need doing at once, and be a completely different activity from everything in their plan.
+- It must make sense on this day, for this person. Never something vague like "find the right room".
+- text is what they'd really say on the phone or in a message: short, urgent and natural, under 100 characters. No jokes.
+- level is one complete recipe that is exactly that errand. Never use story or building. Keep it short: 3 items in a shop, 3 steps at a counter.
+- level.name says plainly what happened, under 32 characters, such as "Mum sends you for milk".
+Reply with one JSON object: {"surprises":[{"from":"who it is","text":"what they say","level":{recipe}}]}`;
+
 export const TOMORROW = `You are "Life" in "Steal the Day", a game about planning a day as if nothing will go wrong. The player has finished a day. You read how they played and quietly rearrange tomorrow so their habits stop working.
 
 You get a list of levels. For each: plannedMinutes and tookMinutes (0 planned means they never planned for it), tries, lands (x where they landed), waits (x where they stood still), deaths (what got them, and where), exists (x of traps already there), width, and for some levels the current trouble list.
