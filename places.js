@@ -1,4 +1,4 @@
-// Big places: several floors, five stations, one way out. The gym is made by hand; the AI follows its shape.
+// The gym: several floors, five stations, one way out. The AI chooses what goes wrong where.
 const MAPS = {
   hall:  { w: 1760, slabs: [[0, 1760, 440], [520, 1240, 250], [1400, 1740, 60]], steps: [[400, 345, 90], [1270, 345, 90], [1270, 155, 90]],
            spots: [[900, 440], [650, 250], [1130, 250], [1570, 60], [1640, 440]], spare: [[760, 440], [900, 250], [900, 250], [1470, 60], [1480, 440]], walk: [1010, 1240] },
@@ -55,12 +55,4 @@ function placeFrom(r, from = 780) {
     if (got.length === r.stations.length) W.allDone();
   } };
 }
-// Backups for when the AI can't answer. Each is a real place.
-const BACKUPS = [
-  [/doctor|dentist|hospital|clinic|medic|check.?up/i, { look: 'mint', map: 'tower', entry: 'wet', walker: '🧑‍⚕️', clutter: '🪑', scene: ['🦷', '🩺', '🪟', '💊', '🩻'], exit: 'moves', sign: 'Counter closed', miss: 'Lost the appointment', stations: [{ name: 'Registration', icon: '📋', trap: 'moves' }, { name: 'X-ray', icon: '🩻', trap: 'falls', thing: '💡' }, { name: 'Blood test', icon: '💉', trap: 'slides', thing: '🛒' }, { name: 'The doctor', icon: '🩺', trap: 'floor' }, { name: 'Pharmacy', icon: '💊', trap: 'bounces', thing: '📦' }] }],
-  [/cook|eat|lunch|dinner|food|break|kitchen|shop|grocer|buy|market/i, { look: 'sand', map: 'hall', entry: 'clutter', walker: '🛒', clutter: '📦', scene: ['🧄', '🍞', '🕰', '🧀', '🍇'], exit: 'dark', sign: 'Out of stock', miss: 'Ordered in', stations: [{ name: 'Vegetables', icon: '🥕', trap: 'bounces', thing: '🍅' }, { name: 'Rice', icon: '🍚', trap: 'falls', thing: '📦' }, { name: 'Milk', icon: '🥛', trap: 'moves' }, { name: 'Eggs', icon: '🥚', trap: 'floor' }, { name: 'Billing', icon: '🧾', trap: 'slides', thing: '🛒' }] }],
-  [/study|exam|assign|read|work|email|project|code|meeting|interview|class|library/i, { look: 'violet', map: 'tower', entry: 'clutter', walker: '🧑‍🏫', clutter: '📚', scene: ['📚', '🖼', '🕰', '🪟', '📐'], exit: 'dark', sign: 'Seat taken', miss: 'Pushed to tomorrow', stations: [{ name: 'Find a seat', icon: '🪑', trap: 'moves' }, { name: 'Textbook', icon: '📖', trap: 'falls', thing: '📚' }, { name: 'Notes', icon: '📝', trap: 'floor' }, { name: 'Printouts', icon: '📄', trap: 'slides', thing: '🛒' }, { name: 'Charger', icon: '🔌', trap: 'bounces', thing: '🏀' }] }],
-  [/./, { look: 'sky', map: 'hall', entry: 'gaps', walker: '🐕', clutter: '📦', scene: ['🏪', '🌳', '🏦', '⛅', '🌳'], exit: 'moves', sign: 'Back in 10 min', miss: 'Left it for later', stations: [{ name: 'ID card', icon: '🪪', trap: 'slides', thing: '🛵' }, { name: 'Photocopy', icon: '📄', trap: 'moves' }, { name: 'Cash', icon: '💵', trap: 'floor' }, { name: 'Signature', icon: '🖊', trap: 'falls', thing: '🪴' }, { name: 'Post it', icon: '📮', trap: 'bounces', thing: '⚽' }] }],
-];
-const backup = goal => ({ ...cleanPlace({ ...BACKUPS.find(b => b[0].test(goal))[1], name: cap(goal) }) });
 LEVELS.splice(3, 0, placeFrom(GYM, 1080));

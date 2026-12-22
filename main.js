@@ -15,7 +15,7 @@ const THINGS = { falls: 'barbell', slides: 'sled', bounces: 'ball' };
 function make(r) { // ask once per goal and idea; the bot checks anything it can get stuck in
   const key = keyOf(r), goal = r.t.trim(); if (!goal || making[key]) return making[key];
   return making[key] = (async () => {
-    const a = await ask({ type: 'goal', goal, idea: (r.idea || '').trim() }); let q = cleanAny(isGym(goal) && a ? { ...a, world: 'building' } : a); if (!q) { delete making[key]; return null; }
+    const a = await ask({ type: 'goal', goal, idea: (r.idea || '').trim() }); let q = cleanAny(isGym(goal) && a ? { ...a, world: 'building' } : a && a.world === 'building' ? null : a); if (!q) { delete making[key]; return null; }
     q.name = cap(goal).slice(0, 34); q.line = String(a.line || '').slice(0, 110);
     if (isGym(goal)) q = { ...GYM, world: 'building', name: q.name, line: q.line, entry: q.entry, exit: q.exit, sign: q.sign, stations: GYM.stations.map((s, i) => { const trap = q.stations[i] ? q.stations[i].trap : s.trap; return { ...s, trap, thing: THINGS[trap] }; }) }; // the gym keeps its own machines
     if (q.world === 'building') { const ok = await prove(q); if (!ok) return null; q = { ...ok, world: 'building', line: q.line }; }
@@ -85,7 +85,7 @@ async function tomorrow(day) {
   const log = lv.map((l, i) => ({ level: i, name: l.name, done: day.res[i].ok, tries: day.res[i].tries, plannedMinutes: day.items[i].planned || 0, tookMinutes: Math.round(day.res[i].took), trouble: l.play ? l.recipe.trouble : undefined, world: l.play ? l.recipe.world : 'side view', lands: (day.lands[i] || []).filter(s => s.y === FLOOR).slice(-6).map(s => Math.round(s.x)), waits: (day.waits[i] || []).slice(-6), deaths: (day.deaths[i] || []).slice(-8), exists: exists[i], width: l.width || VW, runs: i === lv.length - 1 ? 'right to left' : 'left to right' }));
   const a = await ask({ type: 'tomorrow', log }, 12000); let changes = [];
   if (a && a.changes) changes = a.changes.map(c => { const q = c && c.part, l = lv[c && c.level]; if (!l || !q || !['sharp', 'faller', 'chaser'].includes(q.type)) return null; return { i: c.level, q: { type: q.type, x: num(q.x, 170, (l.width || VW) - 190, 400), w: q.type === 'faller' ? num(q.w, 60, 110, 80) : 24, icon: icon(q.icon), delay: num(q.delay, 0, .4, 0), speed: num(q.speed, 240, 380, 300), from: q.from === 'left' ? 'left' : 'right' } }; }).filter(Boolean);
-  let swaps = 0; const kinds = { shop: SHOP_TROUBLE, road: ROAD_TROUBLE, desk: DESK_TROUBLE };
+  let swaps = 0; const kinds = { shop: SHOP_TROUBLE, road: ROAD_TROUBLE, desk: DESK_TROUBLE, pitch: PITCH_TROUBLE, counter: DESK2 };
   lv.forEach((l, i) => { // the shop, road and desk change which problems happen
     if (!l.play) return; const list = kinds[l.recipe.world], c = a && a.changes && a.changes.find(c => c && c.level === i && Array.isArray(c.trouble)), fresh = list.filter(t => !l.recipe.trouble.includes(t));
     const next = c ? few(c.trouble, list, null, 6) : !a && fresh.length ? [...l.recipe.trouble.slice(1), fresh[0]] : null; if (next && next.join() !== l.recipe.trouble.join()) { tuned[l.name] = next; swaps++; }

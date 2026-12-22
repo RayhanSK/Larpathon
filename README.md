@@ -6,10 +6,10 @@ You give each task some time. One hour is one minute of play. At the end you see
 
 ## Where the AI is
 
-1. **It builds your levels.** You type what you have to do and what usually goes wrong. The model picks the way of playing that fits (shop, road, desk or building) and fills in the items, places, messages and problems.
+1. **It builds your levels.** You type what you have to do and what usually goes wrong. The model picks the way of playing that fits (shop, road, desk, football pitch, counters or gym) and fills in the items, places, messages and problems.
 2. **It plans tomorrow against you.** It reads where you waited, landed and died, and how long things took against your plan, then changes the levels.
 
-The model returns a recipe, never code. The game checks every value, and a bot plays AI-made buildings and new traps before you see them. If no model answers, ready-made levels are used.
+The model returns a recipe, never code. The game checks every value, and a bot plays the AI's version of the gym and any new traps before you see them. If no model answers, ready-made levels are used.
 
 ## Run it
 
@@ -30,7 +30,7 @@ They are tried in that order. Opening `index.html` directly also works, without 
 | `api/_prompt.js` | The system prompts |
 | `api/ai.js` | Talks to the models, keeps the keys private |
 | `engine.js`, `levels.js`, `places.js` | Jumping levels and the gym |
-| `worlds.js` | Shop, road and desk |
+| `worlds.js`, `worlds2.js` | Shop, road, desk, pitch and counters |
 | `bot.js` | Plays AI levels first to prove they can be finished |
 | `main.js`, `draw.js` | Planning, time, results and drawing |
 
