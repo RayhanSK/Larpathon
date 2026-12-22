@@ -34,7 +34,7 @@ DESK: keep your eyes on the page. For studying, writing, coding, forms and any w
 topics: 4 real parts of that exact work, under 30 characters each. chats: 4 phone notifications this person might really get, under 18 characters each.
 trouble, 4 of, in the order they happen: phone (it lands on the page), sleepy (your eyes close), drill (noise next door), power (power cut), reread (you took in nothing).
 
-PITCH: play football with friends and score three goals. For football, futsal, hockey and similar, never for other sports.
+PITCH: play football with friends and score two goals. For football, futsal, hockey and similar, never for other sports.
 place: the real kind of ground, under 22 characters. friends: 3 first names.
 trouble, 3 to 5 of: wall (the ball goes over the wall), dog (a dog takes the ball), mud (muddy patches), lace (your lace comes undone), rain (slippery), dusk (it gets dark).
 
