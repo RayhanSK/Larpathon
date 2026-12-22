@@ -7,21 +7,23 @@ const chat = (name, url, key, model) => ({ name, key, call: async (system, user,
   const r = await fetch(url, { method: 'POST', signal, headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env[key]}` }, body: JSON.stringify({ model, temperature: 0.9, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
   if (!r.ok) throw new Error('returned ' + r.status); return (await r.json()).choices[0].message.content;
 } });
+const gemini = model => ({ name: model, key: 'GEMINI_API_KEY', call: async (system, user, signal) => {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.9 } }) });
+  if (!r.ok) throw new Error('returned ' + r.status); return (await r.json()).candidates[0].content.parts.map(p => p.text || '').join('');
+} });
 const PROVIDERS = [
-  { name: 'Gemini', key: 'GEMINI_API_KEY', call: async (system, user, signal) => {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'}:generateContent`, { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.9 } }) });
-    if (!r.ok) throw new Error('returned ' + r.status); return (await r.json()).candidates[0].content.parts.map(p => p.text || '').join('');
-  } },
+  gemini(process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'), gemini('gemini-3.1-flash-lite'), // same key; the second covers for a busy moment
   chat('Groq', 'https://api.groq.com/openai/v1/chat/completions', 'GROQ_API_KEY', process.env.GROQ_MODEL || 'openai/gpt-oss-120b'),
   chat('Cerebras', 'https://api.cerebras.ai/v1/chat/completions', 'CEREBRAS_API_KEY', process.env.CEREBRAS_MODEL || 'qwen-3.8-27b'),
 ];
 async function think(system, user, good) {
   const ready = PROVIDERS.filter(p => process.env[p.key]); if (!ready.length) throw new Error('No API key is set');
+  const why = [];
   for (const p of ready) try {
     const t = await p.call(system, user, AbortSignal.timeout(14000)), a = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
-    if (!good(a)) throw new Error('gave an unusable recipe'); console.log(p.name, 'answered'); return a;
-  } catch (e) { console.error(p.name, e.message); }
-  throw new Error('Every model failed');
+    if (!good(a)) throw new Error('unusable recipe, world ' + String(a.world).slice(0, 20)); console.log(p.name, 'answered'); return a;
+  } catch (e) { console.error(p.name, e.message); why.push(`${p.name}: ${e.name === 'SyntaxError' ? 'broken JSON' : e.name === 'TimeoutError' ? 'too slow' : /^(returned|unusable)/.test(e.message) ? e.message : e.name}`); }
+  throw Object.assign(new Error('Every model failed'), { why });
 }
 const WORLDS = { shop: a => a.items, road: a => a.trouble, desk: a => a.topics, pitch: a => a.friends, counter: a => a.steps, hoop: a => a.trouble, bat: a => a.trouble, trail: a => a.steps, setup: a => a.items, story: a => a.chapters, building: a => a.stations };
 export default async function handler(req, res) {
@@ -39,5 +41,5 @@ export default async function handler(req, res) {
       return res.json({ note: String(a.note || '').slice(0, 120), changes: a.changes.slice(0, 4) });
     }
     return res.status(400).json({ error: 'unknown type' });
-  } catch (e) { console.error(e.message); return res.status(502).json({ error: 'AI unavailable' }); }
+  } catch (e) { console.error(e.message); return res.status(502).json({ error: 'AI unavailable', why: e.why || [] }); }
 }
