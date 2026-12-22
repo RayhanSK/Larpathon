@@ -1,0 +1,43 @@
+// Runs on Vercel. Keys stay here; the browser only ever sees finished recipes.
+import { SYSTEM, TOMORROW } from './_prompt.js';
+export const config = { maxDuration: 60 };
+const cache = new Map();
+// Free models, tried in this order. One without a key is skipped, so any single key is enough.
+const chat = (name, url, key, model) => ({ name, key, call: async (system, user, signal) => {
+  const r = await fetch(url, { method: 'POST', signal, headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env[key]}` }, body: JSON.stringify({ model, temperature: 0.9, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
+  if (!r.ok) throw new Error('returned ' + r.status); return (await r.json()).choices[0].message.content;
+} });
+const PROVIDERS = [
+  { name: 'Gemini', key: 'GEMINI_API_KEY', call: async (system, user, signal) => {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'}:generateContent`, { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.9 } }) });
+    if (!r.ok) throw new Error('returned ' + r.status); return (await r.json()).candidates[0].content.parts.map(p => p.text || '').join('');
+  } },
+  chat('Groq', 'https://api.groq.com/openai/v1/chat/completions', 'GROQ_API_KEY', process.env.GROQ_MODEL || 'openai/gpt-oss-120b'),
+  chat('Cerebras', 'https://api.cerebras.ai/v1/chat/completions', 'CEREBRAS_API_KEY', process.env.CEREBRAS_MODEL || 'qwen-3.8-27b'),
+];
+async function think(system, user, good) {
+  const ready = PROVIDERS.filter(p => process.env[p.key]); if (!ready.length) throw new Error('No API key is set');
+  for (const p of ready) try {
+    const t = await p.call(system, user, AbortSignal.timeout(14000)), a = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+    if (!good(a)) throw new Error('gave an unusable recipe'); console.log(p.name, 'answered'); return a;
+  } catch (e) { console.error(p.name, e.message); }
+  throw new Error('Every model failed');
+}
+const WORLDS = { shop: a => a.items, road: a => a.trouble, desk: a => a.topics, building: a => a.stations };
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  const b = req.body || {};
+  try {
+    if (b.type === 'goal') {
+      const goal = String(b.goal || '').trim().slice(0, 60), idea = String(b.idea || '').trim().slice(0, 90); if (!goal) return res.status(400).json({ error: 'empty' });
+      const key = (goal + '|' + idea).toLowerCase(); if (cache.has(key)) return res.json(cache.get(key));
+      const a = await think(SYSTEM, `Goal: ${JSON.stringify(goal)}\nWhat usually goes wrong, or what they want changed: ${idea ? JSON.stringify(idea) : 'they didn\'t say'}`, a => WORLDS[a.world] && Array.isArray(WORLDS[a.world](a)));
+      if (cache.size < 500) cache.set(key, a); return res.json(a);
+    }
+    if (b.type === 'tomorrow') {
+      const log = (Array.isArray(b.log) ? b.log : []).slice(0, 9), a = await think(TOMORROW, JSON.stringify(log).slice(0, 9000), a => Array.isArray(a.changes));
+      return res.json({ note: String(a.note || '').slice(0, 120), changes: a.changes.slice(0, 4) });
+    }
+    return res.status(400).json({ error: 'unknown type' });
+  } catch (e) { console.error(e.message); return res.status(502).json({ error: 'AI unavailable' }); }
+}

@@ -1,0 +1,37 @@
+# Steal the Day
+
+I plan my day as if nothing will go wrong, so one delay ruins all of it. This game turns your real to-do list into levels that go wrong the way real days do.
+
+You give each task some time. One hour is one minute of play. At the end you see what you planned and what it really took, and you plan tomorrow knowing better.
+
+## Where the AI is
+
+1. **It builds your levels.** You type what you have to do and what usually goes wrong. The model picks the way of playing that fits (shop, road, desk or building) and fills in the items, places, messages and problems.
+2. **It plans tomorrow against you.** It reads where you waited, landed and died, and how long things took against your plan, then changes the levels.
+
+The model returns a recipe, never code. The game checks every value, and a bot plays AI-made buildings and new traps before you see them. If no model answers, ready-made levels are used.
+
+## Run it
+
+Static files plus one Vercel function, with no build step. Import the repo into Vercel and set at least one key as an environment variable:
+
+| Variable | Model used |
+|---|---|
+| `GEMINI_API_KEY` | gemini-3.5-flash-lite |
+| `GROQ_API_KEY` | openai/gpt-oss-120b |
+| `CEREBRAS_API_KEY` | qwen-3.8-27b |
+
+They are tried in that order. Opening `index.html` directly also works, without the AI.
+
+## Files
+
+| File | Job |
+|---|---|
+| `api/_prompt.js` | The system prompts |
+| `api/ai.js` | Talks to the models, keeps the keys private |
+| `engine.js`, `levels.js`, `places.js` | Jumping levels and the gym |
+| `worlds.js` | Shop, road and desk |
+| `bot.js` | Plays AI levels first to prove they can be finished |
+| `main.js`, `draw.js` | Planning, time, results and drawing |
+
+Built during Larpathon on 22 December 2026 with an AI coding agent (Claude).
