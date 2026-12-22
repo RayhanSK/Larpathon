@@ -156,6 +156,7 @@ const levelOf = r => WORLDS_EXTRA[r.world] ? WORLDS_EXTRA[r.world].level(r) : r.
 const I = (name, ic, fragile) => ({ name, icon: ic, fragile });
 function guess(goal) { // no AI: the closest experience by keyword
   const name = cap(goal).slice(0, 34), t = goal.toLowerCase();
+  if (/spider.?man|super.?hero|batman|superman|swing|rooftop|save the (city|world)/.test(t)) return cleanAny({ world: 'swing', name: 'Hero for a day', miss: 'The city managed without you', caller: 'Mum', tasks: [{ name: 'Get the kite down', icon: '🪁' }, { name: 'Return a lost bag', icon: '👜' }, { name: 'Fix the water tank', icon: '🔧' }], trouble: ['pigeons', 'snap', 'phone'] });
   if (/picnic|date|party|birthday|anniversary|surprise|celebrat/.test(t)) { const home = /party|birthday|surprise/.test(t) && !/park|picnic/.test(t), who = /girlfriend|wife|her\b/.test(t) ? 'She' : /boyfriend|husband|him\b/.test(t) ? 'He' : 'Everyone', arrive = who === 'She' ? 'she' : who === 'He' ? 'he' : 'everyone';
     return cleanAny({ world: 'story', name, miss: 'It didn\'t quite happen', look: 'pink', chapters: [
       { world: 'shop', name: home ? 'Get the party things' : 'Get the picnic things', miss: 'Turned up with half of it', items: home ? [I('Cake', '🎂', 1), I('Candles', '🕯'), I('Balloons', '🎈'), I('Cold drinks', '🥤')] : [I('Sandwiches', '🥪'), I('Strawberries', '🍓', 1), I('Cold drinks', '🥤'), I('Flowers', '💐')], late: I('Tissues', '🧻'), from: 'Your friend', trouble: ['soldout', 'text', 'kid', 'machine'] },

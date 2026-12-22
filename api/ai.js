@@ -25,7 +25,7 @@ async function think(system, user, good) {
   } catch (e) { console.error(p.name, e.message); why.push(`${p.name}: ${e.name === 'SyntaxError' ? 'broken JSON' : e.name === 'TimeoutError' ? 'too slow' : /^(returned|unusable)/.test(e.message) ? e.message : e.name}`); }
   throw Object.assign(new Error('Every model failed'), { why });
 }
-const WORLDS = { shop: a => a.items, road: a => a.trouble, desk: a => a.topics, pitch: a => a.friends, counter: a => a.steps, hoop: a => a.trouble, bat: a => a.trouble, trail: a => a.steps, setup: a => a.items, story: a => a.chapters, building: a => a.stations };
+const WORLDS = { shop: a => a.items, road: a => a.trouble, desk: a => a.topics, pitch: a => a.friends, counter: a => a.steps, hoop: a => a.trouble, bat: a => a.trouble, trail: a => a.steps, setup: a => a.items, story: a => a.chapters, swing: a => a.tasks, building: a => a.stations };
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const b = req.body || {};
