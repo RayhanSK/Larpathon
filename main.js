@@ -17,6 +17,7 @@ function make(r) { // ask once per goal and idea; the bot checks anything it can
   return making[key] = (async () => {
     const a = await ask({ type: 'goal', goal, idea: (r.idea || '').trim() }); let q = cleanAny(isGym(goal) && a ? { ...a, world: 'building' } : a && a.world === 'building' ? null : a); if (!q) { delete making[key]; return null; }
     if (q.world !== 'swing') q.name = cap(goal).slice(0, 34); q.line = String(a.line || '').slice(0, 110);
+    const wear = wearFor(goal.toLowerCase()); if (wear && q.world !== 'swing') [q, ...(q.chapters || [])].forEach(c => { c.outfit = c.outfit || wear; }); // if the AI forgot to dress you
     if (isGym(goal)) q = { ...GYM, world: 'building', name: q.name, line: q.line, entry: q.entry, exit: q.exit, sign: q.sign, stations: GYM.stations.map((s, i) => { const trap = q.stations[i] ? q.stations[i].trap : s.trap; return { ...s, trap, thing: THINGS[trap] }; }) }; // the gym keeps its own machines
     if (q.world === 'story') for (let i = 0; i < q.chapters.length; i++) if (q.chapters[i].world === 'trail') { const ok = await proveTrail(q.chapters[i]); if (!ok) return null; q.chapters[i] = ok; }
     if (q.world === 'trail') { const ok = await proveTrail(q); if (!ok) return null; q = ok; }
