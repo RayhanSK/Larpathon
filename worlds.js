@@ -58,9 +58,10 @@ function shopLevel(r) {
 }
 const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) || .01;
 function shopper(x, y, a, col, cart, items, k) { // seen from above
+  const O = col === '#e5484d' ? outfit() : null; if (O) col = O.shirt; // you
   g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.ellipse(2, 5, 20, 17, 0, 0, 7); g.fill();
   if (cart) { g.strokeStyle = '#4a4654'; g.lineWidth = 3; g.fillStyle = '#ffffffb0'; g.beginPath(); g.roundRect(12, -12, 32, 24, 3); g.fill(); g.stroke(); L([[20, -12], [20, 12]], 1.2, '#4a4654'); L([[32, -12], [32, 12]], 1.2, '#4a4654'); L([[4, -9], [12, -9]], 3, '#4a4654'); L([[4, 9], [12, 9]], 3, '#4a4654'); if (items) items.slice(-4).forEach((e, i) => { g.save(); g.translate(20 + (i % 2) * 14, -5 + (i >> 1) * 11); g.rotate(-a); stamp(e, k.ink, -7, -7, 14, 14); g.restore(); }); }
-  g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 9, 16, 0, 0, 7); g.fill(); C(0, 0, 8, '#2b2233'); C(4, 0, 4, '#b97a50'); g.restore();
+  g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 9, 16, 0, 0, 7); g.fill(); if (O) topWear(O); C(0, 0, 8, O && O.hat || '#2b2233'); C(4, 0, 4, '#b97a50'); g.restore();
 }
 
 // ---------- the road ----------
@@ -101,7 +102,7 @@ function roadLevel(r) {
         else { R(-l / 2, -h / 2, l, h, col, 9); R(-l / 2 + 20, -h / 2 + 4, l - 44, h - 8, '#1f2a33', 6); R(-l / 2 + 28, -h / 2 + 4, l - 58, h - 8, col, 4); } g.restore(); };
       rows.forEach((q, i) => { if (q.k === 'road') q.cars.forEach(c => B(c.x, Y(i), q.d, c.t, c.c)); }); if (wild) B(wild.x, Y(wild.i), wild.d, 'bike', 0); B(bus.x, Y(bus.row) - CELL * .92, 1, 'bus', 9);
       rows.forEach((q, i) => { if (q.sig && q.first) { R(524, Y(i) + 26, 22, 46, k.ink, 5); C(535, Y(i) + 38, 7, w.red ? '#ff5a4f' : '#5a3432'); C(535, Y(i) + 58, 7, w.red ? '#33523f' : '#57d68d'); } });
-      const hop = Math.sin(Math.min(1, p.t) * Math.PI) * 9; g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, p.y + 15, 12, 5, 0, 0, 7); g.fill(); g.save(); g.translate(p.x, p.y + 16 - hop); if (w.dead) g.scale(1.3, .35); g.scale(p.f, 1); L([[-4, -10], [-4, 0]], 5.5, '#2b2233'); L([[4, -10], [4, 0]], 5.5, '#2b2233'); R(-14, -26, 8, 15, '#2b2233', 3); R(-9, -28, 18, 19, '#fffdf5', 5); C(0, -34, 9, '#a9673f'); g.fillStyle = '#2b2233'; g.beginPath(); g.arc(-1, -36, 9.5, Math.PI * .95, Math.PI * 1.95); g.fill(); g.restore(); g.restore();
+      const hop = Math.sin(Math.min(1, p.t) * Math.PI) * 9; g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, p.y + 15, 12, 5, 0, 0, 7); g.fill(); g.save(); g.translate(p.x, p.y + 16 - hop); if (w.dead) g.scale(1.3, .35); g.scale(p.f, 1); const O = outfit(); L([[-4, -10], [-4, 0]], 5.5, O.legs || '#2b2233'); L([[4, -10], [4, 0]], 5.5, O.legs || '#2b2233'); if (O.bag) R(-14, -26, 8, 15, '#2b2233', 3); torso(-9, -28, 18, 19, O); if (O.caseBag) R(7, -14, 13, 9, '#7a4a2b', 2); C(0, -34, 9, '#a9673f'); g.fillStyle = '#2b2233'; g.beginPath(); g.arc(-1, -36, 9.5, Math.PI * .95, Math.PI * 1.95); g.fill(); headwear(0, -34, 9, O); g.restore(); g.restore();
       if (!going) edgeArrow(bus.x, Y(bus.row) - camy, k);
     });
   } };
@@ -143,7 +144,7 @@ const WORLDS_EXTRA = {}; // filled in by worlds3.js
 const few = (v, list, d, n) => { const o = (Array.isArray(v) ? v : []).filter((x, i, a) => list.includes(x) && a.indexOf(x) === i).slice(0, n); return o.length >= 2 ? o : d; };
 const words = (v, n, max) => (Array.isArray(v) ? v : []).map(x => String(x || '').slice(0, max)).filter(Boolean).slice(0, n);
 function cleanAny(r) {
-  if (!r) return null; const base = { world: r.world, name: String(r.name || 'Get it done').slice(0, 34), miss: String(r.miss || 'Did not happen').slice(0, 34), look: LOOKS[r.look] ? r.look : 'sand' };
+  if (!r) return null; const base = { world: r.world, name: String(r.name || 'Get it done').slice(0, 34), miss: String(r.miss || 'Did not happen').slice(0, 34), look: LOOKS[r.look] ? r.look : 'sand', outfit: OUTFITS[r.outfit] ? r.outfit : null };
   if (r.world === 'shop') { const it = q => ({ name: String(q && q.name || 'Something').slice(0, 18), icon: icon(q && q.icon), fragile: !!(q && q.fragile) }), items = (Array.isArray(r.items) ? r.items : []).slice(0, 6).map(it); return items.length < 3 ? null : { ...base, items, late: it(r.late), from: String(r.from || 'Mum').slice(0, 12), trouble: few(r.trouble, SHOP_TROUBLE, ['soldout', 'wheel', 'kid', 'text', 'machine'], 6) }; }
   if (r.world === 'road') return { ...base, trouble: few(r.trouble, ROAD_TROUBLE, ['leaves', 'signal', 'wrongway', 'dug'], 5) };
   if (r.world === 'desk') { const topics = words(r.topics, 5, 34); return topics.length < 3 ? null : { ...base, topics, chats: words(r.chats, 4, 22).length ? words(r.chats, 4, 22) : ['Group: 47 new', 'you there?', 'lol look at this'], trouble: few(r.trouble, DESK_TROUBLE, ['phone', 'sleepy', 'drill', 'power'], 5) }; }
@@ -154,7 +155,9 @@ function cleanAny(r) {
 }
 const levelOf = r => WORLDS_EXTRA[r.world] ? WORLDS_EXTRA[r.world].level(r) : r.world === 'shop' ? shopLevel(r) : r.world === 'road' ? roadLevel(r) : r.world === 'desk' ? deskLevel(r) : r.world === 'pitch' ? pitchLevel(r) : r.world === 'counter' ? counterLevel(r) : placeFrom(r);
 const I = (name, ic, fragile) => ({ name, icon: ic, fragile });
-function guess(goal) { // no AI: the closest experience by keyword
+const OFFICE_STEPS = [{ name: 'Print the file', icon: '🖨', parts: [{ type: 'block', icon: '🗄' }, { type: 'faller', icon: '📚' }, { type: 'sharp', icon: '📎' }] }, { name: 'Get it signed', icon: '🖊', parts: [{ type: 'wet', icon: '☕' }, { type: 'chaser', icon: '🛒', from: 'right' }] }, { name: 'Reach the meeting', icon: '📊', parts: [{ type: 'loose', icon: '📦' }, { type: 'block', icon: '🪑' }, { type: 'faller', icon: '💡' }] }];
+function guess(goal) { const r = guessLevel(goal), o = wearFor(goal.toLowerCase()); if (o && r.world !== 'swing') [r, ...(r.chapters || [])].forEach(q => { q.outfit = q.outfit || o; }); return r; }
+function guessLevel(goal) { // no AI: the closest experience by keyword
   const name = cap(goal).slice(0, 34), t = goal.toLowerCase();
   if (/spider.?man|super.?hero|batman|superman|swing|rooftop|save the (city|world)/.test(t)) return cleanAny({ world: 'swing', name: 'Hero for a day', miss: 'The city managed without you', caller: 'Mum', tasks: [{ name: 'Get the kite down', icon: '🪁' }, { name: 'Return a lost bag', icon: '👜' }, { name: 'Fix the water tank', icon: '🔧' }], trouble: ['pigeons', 'snap', 'phone'] });
   if (/picnic|date|party|birthday|anniversary|surprise|celebrat/.test(t)) { const home = /party|birthday|surprise/.test(t) && !/park|picnic/.test(t), who = /girlfriend|wife|her\b/.test(t) ? 'She' : /boyfriend|husband|him\b/.test(t) ? 'He' : 'Everyone', arrive = who === 'She' ? 'she' : who === 'He' ? 'he' : 'everyone';
@@ -167,7 +170,8 @@ function guess(goal) { // no AI: the closest experience by keyword
   if (/football|futsal|soccer|hockey|turf/.test(t)) return cleanAny({ world: 'pitch', name, miss: 'Went home with no goals', place: 'The ground', friends: ['Arjun', 'Zaid', 'Rohan'], trouble: ['lace', 'dog', 'wall', 'mud'] });
   if (/shop|grocer|buy|market|store|vegetable|milk|supermarket|gift|cook|dinner/.test(t)) return cleanAny({ world: 'shop', name, miss: 'Came home with half of it', look: 'sand', items: [I('Eggs', '🥚', 1), I('Milk', '🥛'), I('Rice', '🍚'), I('Tomatoes', '🍅'), I('Soap', '🧼')], late: I('Coriander', '🌿'), from: 'Mum', trouble: ['soldout', 'wheel', 'kid', 'text', 'machine', 'restock'] });
   if (/\bbus\b|metro|\btrain\b|travel|commute|walk to|cross|drive|road|station|airport|reach|go to (work|office|college)/.test(t)) return cleanAny({ world: 'road', name, miss: 'Never got there', trouble: ['leaves', 'signal', 'wrongway', 'dug', 'parked'] });
-  if (/study|exam|read|assign|homework|dsa|learn|revis|write|email|report|project|code|work|test/.test(t)) return cleanAny({ world: 'desk', name, miss: 'Pushed to tomorrow', look: 'violet', topics: /dsa|code/.test(t) ? ['Arrays', 'Linked lists', 'Trees', 'Graphs'] : ['Chapter 1', 'Chapter 2', 'Last year\'s paper', 'Weak topics'], chats: ['Group: 47 new', 'bro you studying?', 'reel: watch this', 'call me when free'], trouble: ['phone', 'sleepy', 'drill', 'power'] });
+  if (/office|meeting|manager|presentation|client|boss|\bwork\b|report|email/.test(t)) return cleanAny({ world: 'trail', name, miss: 'They started without you', look: 'violet', outfit: 'suit', steps: OFFICE_STEPS });
+  if (/study|exam|read|assign|homework|dsa|learn|revis|write|project|code|test/.test(t)) return cleanAny({ world: 'desk', name, miss: 'Pushed to tomorrow', look: 'violet', topics: /dsa|code/.test(t) ? ['Arrays', 'Linked lists', 'Trees', 'Graphs'] : ['Chapter 1', 'Chapter 2', 'Last year\'s paper', 'Weak topics'], chats: ['Group: 47 new', 'bro you studying?', 'reel: watch this', 'call me when free'], trouble: ['phone', 'sleepy', 'drill', 'power'] });
   if (/bank|doctor|dentist|clinic|hospital|passport|licen|aadhaar|form|fee|bill|post office|salon|haircut|admission|visa|document|check.?up/.test(t)) { const med = /doctor|dentist|clinic|hospital|check.?up/.test(t); return cleanAny({ world: 'counter', name, miss: 'Come back on Monday', look: med ? 'mint' : 'sky', place: med ? 'City Clinic' : 'Main branch', steps: med ? ['Registration', 'Pay the fee', 'See the doctor', 'Pharmacy'] : ['Get the form', 'Document check', 'Signature', 'Pay the fee'], trouble: ['cutters', 'copy', 'lunch', 'slow'] }); }
   const P = (type, icon, from) => ({ type, icon, from }), S = (name, icon, ...parts) => ({ name, icon, parts });
   if (/clean|laundry|wash|dish|tidy|sweep|mop|chore|room|iron/.test(t)) return cleanAny({ world: 'trail', name, miss: 'Shoved it all in the cupboard', look: 'mint', steps: [S('Pick up clothes', '👕', P('block', '🧺'), P('sharp', '🧦'), P('faller', '👖')), S('Mop the floor', '🧹', P('wet', '🪣'), P('chaser', '🐈', 'right'), P('faller', '🧴')), S('Take the bin out', '🗑', P('loose', '📦'), P('block', '🛍'), P('chaser', '🐈', 'left'))] });

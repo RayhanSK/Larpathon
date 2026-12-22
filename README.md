@@ -6,7 +6,7 @@ You give each task some time. One hour is one minute of play. At the end you see
 
 ## Where the AI is
 
-1. **It builds your levels.** You type what you have to do. The model works out what usually goes wrong with it, picks the way of playing that fits (shop, road, desk, football, basketball, cricket, counters or gym) or lays out a new jumping level itself. A whole situation, such as a picnic, becomes a story of two or three levels in a row. It fills in the items, places, messages and problems. After playing, you can ask it to change a level.
+1. **It builds your levels.** You type what you have to do. The model works out what usually goes wrong with it, picks the way of playing that fits (shop, road, desk, football, basketball, cricket, counters or gym) or lays out a new jumping level itself. A whole situation, such as a picnic, becomes a story of two or three levels in a row. It fills in the items, places, messages, problems and what you are wearing. After playing, you can ask it to change a level.
 2. **It interrupts your day.** It invents things you did not plan for, such as a parent sending you out for milk, to suit the day you planned.
 3. **It plans tomorrow against you.** It reads where you waited, landed and died, and how long things took against your plan, then changes the levels.
 

@@ -1,7 +1,7 @@
 // One day. Every trap is an ordinary thing that happens. Nothing on screen explains it.
 const drop = u => u * u, soft = u => 1 - (1 - u) * (1 - u);
 const LEVELS = [
-{ name: 'Get out of bed', miss: 'Overslept', from: 420, to: 480, look: { sky: '#ffd3a8', far: '#f7b98b', ink: '#3b2947', hot: '#e5484d' },
+{ wear: 'pyjamas', name: 'Get out of bed', miss: 'Overslept', from: 420, to: 480, look: { sky: '#ffd3a8', far: '#f7b98b', ink: '#3b2947', hot: '#e5484d' },
   build(k) {
     k.solid(0, FLOOR, 960, 100); k.solid(30, 398, 160, 42, { kind: 'bed' }); k.start(80, 398);
     k.prop('window', 250, 130); k.prop('poster', 640, 170);
@@ -13,7 +13,7 @@ const LEVELS = [
     const g = k.goal(890, FLOOR - 84, 40, 84, 'door');
     k.when(p => p.x > 838, p => { g.open = 1; p.vx = -430; p.vy = -230; p.on = null; p.stun = .35; sound('thud'); g.off = true; k.after(.5, () => g.off = false); });
   } },
-{ name: 'Get some sleep', miss: 'Up till 3', from: 1350, to: 1410, look: { sky: '#39427a', far: '#2f3768', ink: '#12142c', hot: '#ffd166' },
+{ wear: 'pyjamas', name: 'Get some sleep', miss: 'Up till 3', from: 1350, to: 1410, look: { sky: '#39427a', far: '#2f3768', ink: '#12142c', hot: '#ffd166' },
   build(k) { // the same room, exactly as you left it this morning
     k.solid(0, FLOOR, 960, 100); k.solid(30, 398, 160, 42, { kind: 'bed' }); k.start(892, FLOOR);
     k.prop('window', 250, 130, { night: 1 }); k.prop('poster', 640, 170); k.prop('doorway', 890, FLOOR - 84);

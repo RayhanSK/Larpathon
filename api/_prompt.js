@@ -22,6 +22,7 @@ name: a short plain title for this level, under 32 characters.
 line: one plain sentence, under 90 characters, saying what this level is and what tends to go wrong with it. Mention only things this recipe really contains: if the line says the milk is missing, soldout must be in trouble. Don't give away when things happen.
 miss: a plain phrase for not finishing it, under 30 characters, such as "Missed the bus".
 look: mint, pink, sand, violet or sky.
+outfit: what this person would really wear for it. casual, suit (office, meeting, proposal), sporty (gym, sports, running), kurta (weddings, festivals, family functions), coat (being a doctor or scientist), apron (cooking, serving), school, worker (repairs, painting, building), pyjamas (at home, just woke up) or hero (only for SWING).
 
 SHOP: push a trolley round a store with a list. For buying anything.
 items: 5 of {"name","icon","fragile"}. fragile is true only for things that break when dropped.
@@ -31,7 +32,7 @@ trouble, 4 to 6 of: soldout (an item isn't on its shelf), wheel (the trolley pul
 ROAD: cross busy roads on foot. For catching, reaching or travelling to something.
 trouble, 3 to 5 of: leaves (the bus pulls away to the next stop), signal (traffic lights), wrongway (a bike comes the wrong way), dug (dug-up road), parked (scooters block the footpath), fast (faster traffic).
 
-DESK: keep your eyes on the page. For studying, writing, coding, forms and any work sitting down.
+DESK: keep your eyes on the page. ONLY for studying or reading for an exam. Office work, meetings, presentations and being a manager are a TRAIL in a suit, moving through the office.
 topics: 4 real parts of that exact work, under 30 characters each. chats: 4 phone notifications this person might really get, under 18 characters each.
 trouble, 4 of, in the order they happen: phone (it lands on the page), sleepy (your eyes close), drill (noise next door), power (power cut), reread (you took in nothing).
 
@@ -88,7 +89,7 @@ Think about what really derails a day like theirs. Mum sends you out for milk be
 - Each must come from a real person or cause, need doing at once, and be a completely different activity from everything in their plan.
 - It must make sense on this day, for this person. Never something vague like "find the right room".
 - text is what they'd really say on the phone or in a message: short, urgent and natural, under 100 characters. No jokes.
-- level is one complete recipe that is exactly that errand. Never use story or building. Keep it short: 3 items in a shop, 3 steps at a counter.
+- level is one complete recipe that is exactly that errand. Never use story, building or desk. Now and then, one may be SWING: the city needs its rooftop hero. Keep it short: 3 items in a shop, 3 steps at a counter.
 - level.name says plainly what happened, under 32 characters, such as "Mum sends you for milk".
 Reply with one JSON object: {"surprises":[{"from":"who it is","text":"what they say","level":{recipe}}]}`;
 

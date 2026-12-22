@@ -64,7 +64,7 @@ function buildDay(plan) { // the things you planned, and the things that happen 
 async function orderSurprises(day, plan) {
   const slots = day.items.filter(q => q.alert), a = await ask({ type: 'surprise', count: slots.length, plan: plan.map(r => r.t), avoid: usedSurprises }); if (!a || !Array.isArray(a.surprises)) return;
   for (let n = 0; n < slots.length; n++) {
-    const s = a.surprises[n]; let level = s && s.level && !['story', 'building'].includes(s.level.world) ? cleanAny(s.level) : null; if (level && level.world === 'trail') level = await proveTrail(level); if (!level || D !== day) continue;
+    const s = a.surprises[n]; let level = s && s.level && !['story', 'building', 'desk'].includes(s.level.world) ? cleanAny(s.level) : null; if (level && level.world === 'trail') level = await proveTrail(level); if (!level || D !== day) continue;
     const at = day.items.indexOf(slots[n]); if (at <= D.i) continue; const q = surpriseItem({ from: String(s.from || 'Unknown number').slice(0, 22), text: String(s.text || 'Can you come? Now.').slice(0, 110), level, ai: true }); day.items[at] = q; day.levels = day.items.map(o => o.level); usedSurprises = usedSurprises.concat(level.name).slice(-5);
   }
 }

@@ -54,10 +54,10 @@ const HAZ = {
 function person(p, k) {
   const d = W.dead, c = p.x + PW / 2; g.save(); g.translate(c, p.y + PH); if (d) { g.rotate(Math.min(1, d * 5) * -1.5 * p.face); }
   g.scale(p.face * (1 + p.squash * 1.6), 1 - p.squash * 1.6);
-  const run = p.on && Math.abs(p.vx) > 20, s = run ? Math.sin(p.step) * 9 : p.on ? 0 : 6, skin = '#a9673f';
-  L([[-2, -14], [-2 - s, -2]], 5.5, k.ink); L([[2, -14], [2 + s, -2]], 5.5, k.ink); R(-13, -28, 8, 14, k.ink, 3);
-  R(-8, -29, 16, 17, k.hot === '#ffd166' ? '#e5484d' : '#fffdf5', 5); L([[1, -25], [run || !p.on ? 9 : 3, p.on ? -17 : -29]], 4.5, skin); C(1, -34, 8, skin);
-  g.fillStyle = k.ink; g.beginPath(); g.arc(0, -36, 8.5, Math.PI * .95, Math.PI * 1.95); g.fill(); C(5, -34, 1.5, '#1a1020'); g.restore();
+  const O = outfit(), run = p.on && Math.abs(p.vx) > 20, s = run ? Math.sin(p.step) * 9 : p.on ? 0 : 6, skin = '#a9673f', leg = O.legs || k.ink;
+  L([[-2, -14], [-2 - s, -2]], 5.5, leg); L([[2, -14], [2 + s, -2]], 5.5, leg); if (O.bag) R(-13, -28, 8, 14, k.ink, 3); torso(-8, -29, 16, 17, O);
+  L([[1, -25], [run || !p.on ? 9 : 3, p.on ? -17 : -29]], 4.5, O.collar ? O.shirt : skin); if (O.caseBag) R(run || !p.on ? 5 : -1, p.on ? -17 : -29, 11, 8, '#7a4a2b', 2); C(1, -34, 8, skin);
+  g.fillStyle = '#2b1d2e'; g.beginPath(); g.arc(0, -36, 8.5, Math.PI * .95, Math.PI * 1.95); g.fill(); headwear(1, -34, 8, O); C(5, -34, 1.5, '#1a1020'); g.restore();
 }
 function draw() {
   if (!W) return; if (W.draw) return W.draw(); const k = W.level.look, p = W.p; g.setTransform(2, 0, 0, 2, 0, 0);
