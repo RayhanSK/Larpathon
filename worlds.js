@@ -138,6 +138,7 @@ function deskLevel(r) {
   } };
 }
 
+const WORLDS_EXTRA = {}; // filled in by worlds3.js
 // ---------- recipes: from the AI, or the backups below ----------
 const few = (v, list, d, n) => { const o = (Array.isArray(v) ? v : []).filter((x, i, a) => list.includes(x) && a.indexOf(x) === i).slice(0, n); return o.length >= 2 ? o : d; };
 const words = (v, n, max) => (Array.isArray(v) ? v : []).map(x => String(x || '').slice(0, max)).filter(Boolean).slice(0, n);
@@ -146,19 +147,24 @@ function cleanAny(r) {
   if (r.world === 'shop') { const it = q => ({ name: String(q && q.name || 'Something').slice(0, 18), icon: icon(q && q.icon), fragile: !!(q && q.fragile) }), items = (Array.isArray(r.items) ? r.items : []).slice(0, 6).map(it); return items.length < 3 ? null : { ...base, items, late: it(r.late), from: String(r.from || 'Mum').slice(0, 12), trouble: few(r.trouble, SHOP_TROUBLE, ['soldout', 'wheel', 'kid', 'text', 'machine'], 6) }; }
   if (r.world === 'road') return { ...base, trouble: few(r.trouble, ROAD_TROUBLE, ['leaves', 'signal', 'wrongway', 'dug'], 5) };
   if (r.world === 'desk') { const topics = words(r.topics, 5, 34); return topics.length < 3 ? null : { ...base, topics, chats: words(r.chats, 4, 22).length ? words(r.chats, 4, 22) : ['Group: 47 new', 'you there?', 'lol look at this'], trouble: few(r.trouble, DESK_TROUBLE, ['phone', 'sleepy', 'drill', 'power'], 5) }; }
+  if (WORLDS_EXTRA[r.world]) { const q = WORLDS_EXTRA[r.world].clean(r, base); return q; }
   if (r.world === 'pitch') { const f = words(r.friends, 3, 10); return { ...base, place: String(r.place || 'The ground').slice(0, 22), friends: f.length === 3 ? f : ['Arjun', 'Zaid', 'Rohan'], trouble: few(r.trouble, PITCH_TROUBLE, ['lace', 'dog', 'wall', 'mud'], 5) }; }
   if (r.world === 'counter') { const steps = words(r.steps, 4, 20); return steps.length < 3 ? null : { ...base, place: String(r.place || 'Main branch').slice(0, 24), steps, trouble: few(r.trouble, DESK2, ['cutters', 'copy', 'lunch', 'slow'], 5) }; }
   const p = r.world === 'building' && cleanPlace(r); return p && { ...p, world: 'building' }; // only the gym uses this
 }
-const levelOf = r => r.world === 'shop' ? shopLevel(r) : r.world === 'road' ? roadLevel(r) : r.world === 'desk' ? deskLevel(r) : r.world === 'pitch' ? pitchLevel(r) : r.world === 'counter' ? counterLevel(r) : placeFrom(r);
+const levelOf = r => WORLDS_EXTRA[r.world] ? WORLDS_EXTRA[r.world].level(r) : r.world === 'shop' ? shopLevel(r) : r.world === 'road' ? roadLevel(r) : r.world === 'desk' ? deskLevel(r) : r.world === 'pitch' ? pitchLevel(r) : r.world === 'counter' ? counterLevel(r) : placeFrom(r);
 const I = (name, ic, fragile) => ({ name, icon: ic, fragile });
 function guess(goal) { // no AI: the closest experience by keyword
   const name = cap(goal).slice(0, 34), t = goal.toLowerCase();
+  if (/basketball|hoops|nba/.test(t)) return cleanAny({ world: 'hoop', name, miss: 'Never hit the rim', place: 'The court', friends: ['Arjun', 'Zaid', 'Rohan'], trouble: ['block', 'kid', 'rim', 'runs'] });
+  if (/cricket|batting/.test(t)) return cleanAny({ world: 'bat', name, miss: 'All out', place: 'Our street', friends: ['Arjun', 'Zaid', 'Rohan'], trouble: ['window', 'argue', 'bouncer', 'drain', 'slower'] });
   if (/football|futsal|soccer|hockey|turf/.test(t)) return cleanAny({ world: 'pitch', name, miss: 'Went home with no goals', place: 'The ground', friends: ['Arjun', 'Zaid', 'Rohan'], trouble: ['lace', 'dog', 'wall', 'mud'] });
   if (/shop|grocer|buy|market|store|vegetable|milk|supermarket|gift|cook|dinner/.test(t)) return cleanAny({ world: 'shop', name, miss: 'Came home with half of it', look: 'sand', items: [I('Eggs', '🥚', 1), I('Milk', '🥛'), I('Rice', '🍚'), I('Tomatoes', '🍅'), I('Soap', '🧼')], late: I('Coriander', '🌿'), from: 'Mum', trouble: ['soldout', 'wheel', 'kid', 'text', 'machine', 'restock'] });
-  if (/bus|metro|train|travel|commute|walk|cross|drive|road|station|airport|reach|go to (work|office|college)/.test(t)) return cleanAny({ world: 'road', name, miss: 'Never got there', trouble: ['leaves', 'signal', 'wrongway', 'dug', 'parked'] });
+  if (/\bbus\b|metro|\btrain\b|travel|commute|walk to|cross|drive|road|station|airport|reach|go to (work|office|college)/.test(t)) return cleanAny({ world: 'road', name, miss: 'Never got there', trouble: ['leaves', 'signal', 'wrongway', 'dug', 'parked'] });
   if (/study|exam|read|assign|homework|dsa|learn|revis|write|email|report|project|code|work|test/.test(t)) return cleanAny({ world: 'desk', name, miss: 'Pushed to tomorrow', look: 'violet', topics: /dsa|code/.test(t) ? ['Arrays', 'Linked lists', 'Trees', 'Graphs'] : ['Chapter 1', 'Chapter 2', 'Last year\'s paper', 'Weak topics'], chats: ['Group: 47 new', 'bro you studying?', 'reel: watch this', 'call me when free'], trouble: ['phone', 'sleepy', 'drill', 'power'] });
   if (/bank|doctor|dentist|clinic|hospital|passport|licen|aadhaar|form|fee|bill|post office|salon|haircut|admission|visa|document|check.?up/.test(t)) { const med = /doctor|dentist|clinic|hospital|check.?up/.test(t); return cleanAny({ world: 'counter', name, miss: 'Come back on Monday', look: med ? 'mint' : 'sky', place: med ? 'City Clinic' : 'Main branch', steps: med ? ['Registration', 'Pay the fee', 'See the doctor', 'Pharmacy'] : ['Get the form', 'Document check', 'Signature', 'Pay the fee'], trouble: ['cutters', 'copy', 'lunch', 'slow'] }); }
-  return cleanAny({ world: 'road', name, miss: 'Never got there', trouble: ['leaves', 'wrongway', 'dug', 'parked'] }); // nothing fits: the level is getting there
+  const P = (type, icon, from) => ({ type, icon, from }), S = (name, icon, ...parts) => ({ name, icon, parts });
+  if (/clean|laundry|wash|dish|tidy|sweep|mop|chore|room|iron/.test(t)) return cleanAny({ world: 'trail', name, miss: 'Shoved it all in the cupboard', look: 'mint', steps: [S('Pick up clothes', '👕', P('block', '🧺'), P('sharp', '🧦'), P('faller', '👖')), S('Mop the floor', '🧹', P('wet', '🪣'), P('chaser', '🐈', 'right'), P('faller', '🧴')), S('Take the bin out', '🗑', P('loose', '📦'), P('block', '🛍'), P('chaser', '🐈', 'left'))] });
+  return cleanAny({ world: 'trail', name, miss: 'Left it for tomorrow', look: 'pink', steps: [S('Find what you need', '🔑', P('block', '📦'), P('sharp', '📎'), P('faller', '🧳')), S('Actually start', '🕰', P('gap', '📦'), P('chaser', '🐕', 'right'), P('faller', '💡')), S('Finish it', '✅', P('loose', '📦'), P('block', '🪑'), P('faller', '🧳'))] });
 }
 const ROAD = roadLevel(cleanAny({ world: 'road', name: 'Catch the bus', miss: 'Missed the bus', trouble: ['leaves', 'signal', 'wrongway', 'dug'] }));

@@ -36,11 +36,17 @@ async function attemptAll(level, extra, leg, budget) {
 }
 // A big place works if every station can be reached from the entrance, and the exit from every station.
 async function brokenStation(level, extra, budget) {
+  if (level.trail) { for (let i = 0; i <= 3; i++) if (!await attemptAll(level, extra, { from: { got: [0, 1, 2].slice(0, i), at: i ? i - 1 : null }, to: i < 3 ? i : null }, budget)) return i; return -1; }
   const n = level.recipe.stations.length, all = [...Array(n).keys()];
   for (const i of all) { if (!await attemptAll(level, extra, { from: { got: [], at: null }, to: i }, budget)) return i; if (!await attemptAll(level, extra, { from: { got: all, at: i }, to: null }, budget)) return i; }
   return -1;
 }
 async function beatable(level, extra, budget = 5000) { if (level.play) return false; return level.big ? await brokenStation(level, extra, budget) < 0 : attemptAll(level, extra, null, budget); }
+async function proveTrail(recipe) { // too hard? take traps out of that step until it works
+  const r = { ...recipe, steps: recipe.steps.map(s => ({ ...s, parts: s.parts.slice() })) };
+  for (let k = 0; k < 6; k++) { const i = await brokenStation(trailFrom(r), [], 5000); if (i < 0) return r; const s = r.steps[Math.min(i, 2)]; if (s.parts.length < 2) return null; s.parts.pop(); }
+  return null;
+}
 async function prove(recipe) { // a station that can't be done loses its trap, then the place is checked again
   const r = { ...recipe, stations: recipe.stations.map(s => ({ ...s })) };
   for (let k = 0; k < 4; k++) { const i = await brokenStation(placeFrom(r), [], 8000); if (i < 0) return r; if (r.stations[i].trap === 'none') return null; r.stations[i].trap = 'none'; }
