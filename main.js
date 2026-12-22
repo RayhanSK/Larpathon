@@ -145,7 +145,6 @@ $('go').onclick = () => {
   const plan = rows.filter(r => r.t.trim()).map(r => ({ t: r.t.trim(), h: r.h, idea: r.idea })); if (!plan.length) { $('spare').textContent = 'Add at least one thing first.'; return; }
   newDay(D ? D.day + 1 : 1, buildDay(plan), DAY - plan.reduce((a, r) => a + r.h * 60, 0), D && D.next);
 };
-$('gym').onclick = () => newDay(1, [{ level: goalLevel({ t: 'Gym' }), own: 120, planned: 120, goal: 'Gym', row: { t: 'Gym', idea: '' } }], 60);
 $('tomorrow').onclick = openPlan; $('sameday').onclick = () => { const d = D, its = d.items.map(q => ({ ...q, own: q.planned || (q.rest ? REST : 0) })); newDay(d.day, its, DAY - its.reduce((a, q) => a + (q.planned || 0), 0), d.moved); };
 start(LEVELS[0]); W.props = W.props.filter(o => o.kind === 'cupboard'); W.haz = W.haz.filter(h => h.kind === 'plug'); show('menu');
 requestAnimationFrame(tick);
