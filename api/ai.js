@@ -27,7 +27,7 @@ async function think(system, user, good) {
 }
 const CARE = /\bkill(ing)? (my ?self|me)\b|suicid|\bend (my life|it all)\b|\b(want|going|have) to die\b|\bhurt(ing)? my ?self\b|\bself.?harm|\bcut(ting)? my ?self\b|\bmarna (hai|chahta|chahti)|khudkushi|aatmahatya|atmahatya/i;
 const PRIVATE = /\bsex(y|ual)?\b|\bporn|\bnudes?\b|\bnaked\b|masturbat|\borgasm|\bhook ?up with\b|\bfuck|\b(do|doing|take|taking|try|buy|sell|smoke|get|snort) (some |hard )?(drugs|weed|ganja|cocaine|coke|heroin|meth|mdma|charas|a joint)\b|\bcocaine\b|\bheroin\b|\bget high\b/i;
-const WORLDS = { shop: a => a.items, road: a => a.trouble, desk: a => a.topics, pitch: a => a.friends, counter: a => a.steps, hoop: a => a.trouble, bat: a => a.trouble, trail: a => a.steps, setup: a => a.items, story: a => a.chapters, swing: a => a.tasks, fly: a => a.tasks, strong: a => a.trouble, drive: a => a.stops, mix: a => a.things && a.goal && [1], care: () => [1], private: () => [1], pose: a => a.poses, building: a => a.stations };
+const WORLDS = { shop: a => a.items, road: a => a.trouble, desk: a => a.topics, pitch: a => a.friends, counter: a => a.steps, hoop: a => a.trouble, bat: a => a.trouble, trail: a => a.steps, setup: a => a.items, story: a => a.chapters, swing: a => a.tasks, fly: a => a.tasks, strong: a => a.trouble, drive: a => a.stops, mix: a => a.things && a.goal && [1], rhythm: a => a.trouble, kitchen: a => a.dishes, care: () => [1], private: () => [1], pose: a => a.poses, building: a => a.stations };
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const b = req.body || {};
