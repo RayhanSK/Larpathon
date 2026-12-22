@@ -6,7 +6,7 @@ You give each task some time. One hour is one minute of play. At the end you see
 
 ## Where the AI is
 
-1. **It builds your levels.** You type what you have to do. The model works out what usually goes wrong with it, picks the way of playing that fits (shop, road, desk, football, basketball, cricket, counters or gym) or lays out a new jumping level itself, and fills in the items, places, messages and problems. After playing, you can ask it to change a level.
+1. **It builds your levels.** You type what you have to do. The model works out what usually goes wrong with it, picks the way of playing that fits (shop, road, desk, football, basketball, cricket, counters or gym) or lays out a new jumping level itself. A whole situation, such as a picnic, becomes a story of two or three levels in a row. It fills in the items, places, messages and problems. After playing, you can ask it to change a level.
 2. **It plans tomorrow against you.** It reads where you waited, landed and died, and how long things took against your plan, then changes the levels.
 
 The model returns a recipe, never code. The game checks every value, and a bot plays every AI-made jumping level, the gym and any new traps before you see them. If no model answers, ready-made levels are used.
@@ -30,7 +30,7 @@ They are tried in that order. Opening `index.html` directly also works, without 
 | `api/_prompt.js` | The system prompts |
 | `api/ai.js` | Talks to the models, keeps the keys private |
 | `engine.js`, `levels.js`, `places.js` | Jumping levels and the gym |
-| `worlds.js`, `worlds2.js`, `worlds3.js` | Shop, road, desk, sports, counters and AI-made jumping levels |
+| `worlds.js`, `worlds2.js`, `worlds3.js`, `worlds4.js` | Shop, road, desk, sports, counters, AI-made jumping levels, setting things up, and multi-part stories |
 | `bot.js` | Plays AI levels first to prove they can be finished |
 | `main.js`, `draw.js` | Planning, time, results and drawing |
 
