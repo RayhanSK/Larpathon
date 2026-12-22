@@ -31,7 +31,7 @@ They are tried in that order. Opening `index.html` directly also works, without 
 | `api/_prompt.js` | The system prompts |
 | `api/ai.js` | Talks to the models, keeps the keys private |
 | `engine.js`, `levels.js`, `places.js` | Jumping levels and the gym |
-| `worlds.js`, `worlds2.js`, `worlds3.js`, `worlds4.js`, `worlds5.js`, `worlds6.js`, `worlds7.js`, `worlds8.js` | Shop, road, desk, sports, counters, AI-made jumping levels, setting things up, yoga, original city heroes, and multi-part stories |
+| `worlds.js`, `worlds2.js`, `worlds3.js`, `worlds4.js`, `worlds5.js`, `worlds6.js`, `worlds7.js`, `worlds8.js` | Shop, road, desk, sports, counters, AI-made jumping levels, setting things up, yoga, Larpman (our own city hero), and multi-part stories |
 | `bot.js` | Plays AI levels first to prove they can be finished |
 | `main.js`, `draw.js` | Planning, time, results and drawing |
 

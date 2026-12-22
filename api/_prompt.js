@@ -49,11 +49,11 @@ POSE: hold still, balance and breathe. For yoga, meditation, stretching and pila
 poses: 4 of {"pose","name"}. pose is one of tree, warrior, triangle, chair, dancer, lotus. name is what a teacher would call it, under 18 characters. End with lotus. caller: who phones in the middle, under 6 characters.
 trouble, 3 to 4 of: cat (walks across the mat), phone, drill (noise next door), cramp, doorbell.
 
-SWING, FLY and STRONG: be a brand new city hero that you invent. For being a superhero, any hero or daredevil dream. SWING goes from roof to roof on a rope, FLY flies over the city, STRONG uses super strength on three heavy jobs. Use the power they describe; otherwise choose either.
-name: an original title for this adventure. colours, for the hero's suit: teal, plum, coral, marigold or leaf. caller: who phones at the worst moment.
+SWING, FLY and STRONG: be Larpman, this game's own original city hero. For being a superhero, any hero or daredevil dream. SWING goes from roof to roof on a rope, FLY flies over the city, STRONG uses super strength on three heavy jobs. Use the power they describe; otherwise choose either.
+name: an original title for this adventure with Larpman in it, under 32 characters. colours, for the hero's suit: teal, plum, coral, marigold or leaf. caller: who phones at the worst moment.
 tasks: exactly 3 of {"name","icon"}, small useful things a kind neighbourhood hero would be asked to do, names under 22 characters. In FLY the first is helping someone on a roof, the second is something light that got away and must be chased, the third is something heavy to carry home.
 SWING trouble, 2 to 4 of: pigeons, wind, snap (a loose hook), phone, dusk. FLY trouble, 2 to 4 of: pigeons, wind, kites (strings in the way), storm (lightning), phone. STRONG needs no tasks; its colours are coral or marigold; its trouble, 2 to 4 of: rain, dog, phone, tremor.
-The hero is always original. Never use or hint at a known character's name, look, symbols, places, enemies or story.
+The hero is always Larpman: an ordinary person in a plain suit, scarf and goggles. Never use or hint at a known character's name, look, symbols, places, enemies or story.
 
 SETUP: carry things to a spot and arrange them before someone arrives. For picnics, parties, decorating, a stall, laying a table.
 items: 4 to 6 of {"name","icon","food"}, the FIRST being what everything else goes on (blanket, tablecloth, mat). food is true for anything edible. place: under 24 characters. who: who is arriving, or "". indoors: true or false.
