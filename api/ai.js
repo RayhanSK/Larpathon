@@ -31,7 +31,7 @@ export default async function handler(req, res) {
     if (b.type === 'goal') {
       const goal = String(b.goal || '').trim().slice(0, 60), idea = String(b.idea || '').trim().slice(0, 90); if (!goal) return res.status(400).json({ error: 'empty' });
       const key = (goal + '|' + idea).toLowerCase(); if (cache.has(key)) return res.json(cache.get(key));
-      const a = await think(SYSTEM, `Goal: ${JSON.stringify(goal)}\nWhat usually goes wrong, or what they want changed: ${idea ? JSON.stringify(idea) : 'they didn\'t say'}`, a => WORLDS[a.world] && Array.isArray(WORLDS[a.world](a)));
+      const a = await think(SYSTEM, `Goal: ${JSON.stringify(goal)}${idea ? `\nThey played this level and asked for a change: ${JSON.stringify(idea)}` : ''}`, a => WORLDS[a.world] && Array.isArray(WORLDS[a.world](a)));
       if (cache.size < 500) cache.set(key, a); return res.json(a);
     }
     if (b.type === 'tomorrow') {

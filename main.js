@@ -25,18 +25,17 @@ function make(r) { // ask once per goal and idea; the bot checks anything it can
 
 // ---------- planning the day ----------
 let rows = [{ t: 'Gym', h: 1, idea: '' }, { t: 'Buy groceries', h: 1, idea: '' }, { t: '', h: 1, idea: '' }];
-const PLACEHOLDERS = ['the machine I want is taken', 'they never have milk', 'my phone keeps buzzing', 'I always leave late'];
 function drawPlan(focus) {
   const day = D ? D.day + 1 : 1; $('pt').textContent = day > 1 ? 'Plan tomorrow' : 'What do you have to do today?';
   $('plans').replaceChildren(...rows.map((r, i) => {
     const el = (t, o) => Object.assign(document.createElement(t), o), li = el('div', { className: 'plan' });
-    const t = el('input', { value: r.t, maxLength: 34, placeholder: 'Something you have to do', ariaLabel: 'Thing to do' }), idea = el('input', { value: r.idea, maxLength: 90, placeholder: PLACEHOLDERS[i], ariaLabel: 'What usually goes wrong' }), st = el('small', {});
+    const t = el('input', { value: r.t, maxLength: 34, placeholder: 'Something you have to do', ariaLabel: 'Thing to do' }), st = el('small', {});
     const less = el('button', { textContent: '−', ariaLabel: 'Less time', disabled: r.h <= .5 }), more = el('button', { textContent: '+', ariaLabel: 'More time', disabled: r.h >= 3 || free() < .5 }), x = el('button', { textContent: '×', ariaLabel: 'Remove', disabled: rows.length < 2 });
     const status = () => { const k = history[r.t.trim().toLowerCase()], was = k ? `Last time it took ${span(k.took)}${k.ok ? '' : ' and you didn\'t finish'}. ` : '', q = recipes[keyOf(r)]; st.className = q ? 'ai' : ''; st.textContent = !r.t.trim() ? '' : was + (q ? `AI level ready. ${q.line}` : making[keyOf(r)] ? 'AI is making this level…' : 'Ready-made level. The AI isn\'t available right now.'); };
     const ask1 = () => { const p = make(r); status(); if (p) p.then(status); };
-    t.oninput = () => { r.t = t.value; }; idea.oninput = () => { r.idea = idea.value; }; t.onchange = idea.onchange = ask1;
+    t.oninput = () => { r.t = t.value; r.idea = ''; }; t.onchange = ask1; // idea is what they asked to change on the results screen
     less.onclick = () => { r.h -= .5; drawPlan(); }; more.onclick = () => { r.h += .5; drawPlan(); }; x.onclick = () => { rows.splice(i, 1); drawPlan(); };
-    li.append(t, less, el('b', { textContent: span(r.h * 60) }), more, x, idea, st); ask1(); return li;
+    li.append(t, less, el('b', { textContent: span(r.h * 60) }), more, x, st); ask1(); return li;
   }));
   $('add').disabled = rows.length >= 4 || free() < .5; $('spare').textContent = free() > 0 ? `${span(free() * 60)} left over for anything you forgot.` : 'Nothing left over. Hope it all goes to plan.';
   if (focus) $('plans').lastChild.firstChild.focus();
