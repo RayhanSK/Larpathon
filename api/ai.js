@@ -25,13 +25,14 @@ async function think(system, user, good) {
   } catch (e) { console.error(p.name, e.message); why.push(`${p.name}: ${e.name === 'SyntaxError' ? 'broken JSON' : e.name === 'TimeoutError' ? 'too slow' : /^(returned|unusable)/.test(e.message) ? e.message : e.name}`); }
   throw Object.assign(new Error('Every model failed'), { why });
 }
-const WORLDS = { shop: a => a.items, road: a => a.trouble, desk: a => a.topics, pitch: a => a.friends, counter: a => a.steps, hoop: a => a.trouble, bat: a => a.trouble, trail: a => a.steps, setup: a => a.items, story: a => a.chapters, swing: a => a.tasks, fly: a => a.tasks, strong: a => a.trouble, drive: a => a.stops, pose: a => a.poses, building: a => a.stations };
+const CARE = /\bkill(ing)? (my ?self|me)\b|suicid|\bend (my life|it all)\b|\b(want|going|have) to die\b|\bhurt(ing)? my ?self\b|\bself.?harm|\bcut(ting)? my ?self\b|\bmarna (hai|chahta|chahti)|khudkushi|aatmahatya|atmahatya/i;
+const WORLDS = { shop: a => a.items, road: a => a.trouble, desk: a => a.topics, pitch: a => a.friends, counter: a => a.steps, hoop: a => a.trouble, bat: a => a.trouble, trail: a => a.steps, setup: a => a.items, story: a => a.chapters, swing: a => a.tasks, fly: a => a.tasks, strong: a => a.trouble, drive: a => a.stops, mix: a => a.things && a.goal && [1], care: () => [1], pose: a => a.poses, building: a => a.stations };
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const b = req.body || {};
   try {
     if (b.type === 'goal') {
-      const goal = String(b.goal || '').trim().slice(0, 60), idea = String(b.idea || '').trim().slice(0, 90); if (!goal) return res.status(400).json({ error: 'empty' });
+      const goal = String(b.goal || '').trim().slice(0, 60), idea = String(b.idea || '').trim().slice(0, 90); if (!goal) return res.status(400).json({ error: 'empty' }); if (CARE.test(goal) || CARE.test(idea)) return res.json({ world: 'care' });
       const key = (goal + '|' + idea).toLowerCase(); if (cache.has(key)) return res.json(cache.get(key));
       const a = await think(SYSTEM, `Goal: ${JSON.stringify(goal)}${idea ? `\nThey played this level and asked for a change: ${JSON.stringify(idea)}` : ''}`, a => WORLDS[a.world] && Array.isArray(WORLDS[a.world](a)));
       if (cache.size < 500) cache.set(key, a); return res.json(a);

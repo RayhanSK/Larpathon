@@ -10,16 +10,20 @@ async function ask(body, ms = 22000) {
 
 // ---------- AI levels ----------
 const recipes = {}, making = {}, tuned = {}; // recipes: finished levels, by goal and idea. tuned: what tomorrow changed.
+// Some words should never become a game. Anyone who types them might mean them.
+const CARE = /\bkill(ing)? (my ?self|me)\b|suicid|\bend (my life|it all)\b|\b(want|going|have) to die\b|\bhurt(ing)? my ?self\b|\bself.?harm|\bcut(ting)? my ?self\b|\bmarna (hai|chahta|chahti)|khudkushi|aatmahatya|atmahatya/i, careFor = new Set(), needsCare = t => CARE.test(t) || careFor.has(t.trim().toLowerCase());
 const keyOf = r => r.t.trim().toLowerCase() + '|' + (r.idea || '').trim().toLowerCase();
 const THINGS = { falls: 'barbell', slides: 'sled', bounces: 'ball' };
 function make(r) { // ask once per goal and idea; the bot checks anything it can get stuck in
-  const key = keyOf(r), goal = r.t.trim(); if (!goal || making[key]) return making[key];
+  const key = keyOf(r), goal = r.t.trim(); if (!goal || needsCare(goal) || CARE.test(r.idea || '')) return null; if (making[key]) return making[key];
   return making[key] = (async () => {
-    const a = await ask({ type: 'goal', goal: FAMOUS.test(goal) ? 'be a superhero' : goal, idea: (r.idea || '').trim() }); let q = cleanAny(isGym(goal) && a ? { ...a, world: 'building' } : a && a.world === 'building' ? null : a); if (!q) { delete making[key]; return null; }
+    const a = await ask({ type: 'goal', goal: FAMOUS.test(goal) ? 'be a superhero' : goal, idea: (r.idea || '').trim() }); if (a && a.world === 'care') { careFor.add(goal.toLowerCase()); delete making[key]; return null; } let q = cleanAny(isGym(goal) && a ? { ...a, world: 'building' } : a && a.world === 'building' ? null : a); if (!q) { delete making[key]; return null; }
     if (!q.colours) q.name = cap(goal).slice(0, 34); q.line = String(a.line || '').slice(0, 110);
     const wear = wearFor(goal.toLowerCase()); if (wear && !q.colours) [q, ...(q.chapters || [])].forEach(c => { c.outfit = c.outfit || wear; }); // if the AI forgot to dress you
     if (isGym(goal)) q = { ...GYM, world: 'building', name: q.name, line: q.line, entry: q.entry, exit: q.exit, sign: q.sign, stations: GYM.stations.map((s, i) => { const trap = q.stations[i] ? q.stations[i].trap : s.trap; return { ...s, trap, thing: THINGS[trap] }; }) }; // the gym keeps its own machines
     if (q.world === 'story') for (let i = 0; i < q.chapters.length; i++) if (q.chapters[i].world === 'trail') { const ok = await proveTrail(q.chapters[i]); if (!ok) return null; q.chapters[i] = ok; }
+    if (q.world === 'story') for (let i = 0; i < q.chapters.length; i++) if (q.chapters[i].world === 'mix') { const ok = proveMix(q.chapters[i]); if (!ok) return null; q.chapters[i] = ok; }
+    if (q.world === 'mix') { const ok = proveMix(q); if (!ok) return null; q = ok; }
     if (q.world === 'trail') { const ok = await proveTrail(q); if (!ok) return null; q = ok; }
     if (q.world === 'building') { const ok = await prove(q); if (!ok) return null; q = { ...ok, world: 'building', line: q.line }; }
     return recipes[key] = q;
@@ -34,7 +38,7 @@ function drawPlan(focus) {
     const el = (t, o) => Object.assign(document.createElement(t), o), li = el('div', { className: 'plan' });
     const t = el('input', { value: r.t, maxLength: 34, placeholder: 'Something you have to do', ariaLabel: 'Thing to do' }), st = el('small', {});
     const less = el('button', { textContent: '−', ariaLabel: 'Less time', disabled: r.h <= .5 }), more = el('button', { textContent: '+', ariaLabel: 'More time', disabled: r.h >= 3 || free() < .5 }), x = el('button', { textContent: '×', ariaLabel: 'Remove', disabled: rows.length < 2 });
-    const status = () => { const k = history[r.t.trim().toLowerCase()], was = k ? `Last time it took ${span(k.took)}${k.ok ? '' : ' and you didn\'t finish'}. ` : '', q = recipes[keyOf(r)]; st.className = q ? 'ai' : ''; st.textContent = !r.t.trim() ? '' : was + (q ? `AI level ready${q.chapters ? `, in ${q.chapters.length} parts` : ''}. ${q.line}` : making[keyOf(r)] ? 'AI is making this level…' : 'Ready-made level. The AI isn\'t available right now.');  if (FAMOUS.test(r.t)) { // someone else's character: the player gives our own hero a power instead
+    const status = () => { const k = history[r.t.trim().toLowerCase()], was = k ? `Last time it took ${span(k.took)}${k.ok ? '' : ' and you didn\'t finish'}. ` : '', q = recipes[keyOf(r)]; st.className = q ? 'ai' : ''; st.textContent = !r.t.trim() ? '' : was + (q ? `AI level ready${q.chapters ? `, in ${q.chapters.length} parts` : ''}. ${q.line}` : making[keyOf(r)] ? 'AI is making this level…' : 'Ready-made level. The AI isn\'t available right now.');  if (needsCare(r.t)) { st.className = 'care'; st.textContent = 'This won\'t be a level. If things feel that heavy, please talk to someone now. In India, call Tele-MANAS on 14416, free, any time. In danger, call 112.'; } else if (FAMOUS.test(r.t)) { // someone else's character: the player gives our own hero a power instead
       st.className = ''; st.textContent = 'Larpman is on duty today. Pick his power: '; [['Fly', 'Larpman, who can fly'], ['Swing', 'Larpman, who swings on a rope'], ['Super strength', 'Larpman, with super strength']].forEach(([n, v]) => st.append(el('button', { textContent: n, className: 'pick', onclick: () => { r.t = v; r.idea = ''; drawPlan(); } }), ' ')); } };
     const ask1 = () => { const p = make(r); status(); if (p) p.then(status); };
     t.oninput = () => { r.t = t.value; r.idea = ''; }; t.onchange = ask1; // idea is what they asked to change on the results screen
@@ -66,7 +70,7 @@ function buildDay(plan) { // the things you planned, and the things that happen 
 async function orderSurprises(day, plan) {
   const slots = day.items.filter(q => q.alert), a = await ask({ type: 'surprise', count: slots.length, plan: plan.map(r => r.t), avoid: usedSurprises }); if (!a || !Array.isArray(a.surprises)) return;
   for (let n = 0; n < slots.length; n++) {
-    const s = a.surprises[n]; let level = s && s.level && !['story', 'building', 'desk'].includes(s.level.world) ? cleanAny(s.level) : null; if (level && level.world === 'trail') level = await proveTrail(level); if (!level || D !== day) continue;
+    const s = a.surprises[n]; let level = s && s.level && !['story', 'building', 'desk'].includes(s.level.world) ? cleanAny(s.level) : null; if (level && level.world === 'trail') level = await proveTrail(level); if (level && level.world === 'mix') level = proveMix(level); if (!level || D !== day) continue;
     const at = day.items.indexOf(slots[n]); if (at <= D.i) continue; const q = surpriseItem({ from: String(s.from || 'Unknown number').slice(0, 22), text: String(s.text || 'Can you come? Now.').slice(0, 110), level, ai: true }); day.items[at] = q; day.levels = day.items.map(o => o.level); usedSurprises = usedSurprises.concat(level.name).slice(-5);
   }
 }
@@ -106,7 +110,7 @@ async function tomorrow(day) {
   if (a && a.changes) changes = a.changes.map(c => { const q = c && c.part, l = lv[c && c.level]; if (!l || !q || !['sharp', 'faller', 'chaser'].includes(q.type)) return null; return { i: c.level, q: { type: q.type, x: num(q.x, 170, (l.width || VW) - 190, 400), w: q.type === 'faller' ? num(q.w, 60, 110, 80) : 24, icon: icon(q.icon), delay: num(q.delay, 0, .4, 0), speed: num(q.speed, 240, 380, 300), from: q.from === 'left' ? 'left' : 'right' } }; }).filter(Boolean);
   let swaps = 0; const kinds = { shop: SHOP_TROUBLE, road: ROAD_TROUBLE, desk: DESK_TROUBLE, pitch: PITCH_TROUBLE, counter: DESK2, hoop: HOOP_TROUBLE, bat: BAT_TROUBLE, setup: SETUP_TROUBLE, swing: SWING_TROUBLE, pose: POSE_TROUBLE, fly: FLY_TROUBLE, strong: STRONG_TROUBLE, drive: DRIVE_TROUBLE };
   lv.forEach((l, i) => { // the shop, road and desk change which problems happen
-    if (!l.play) return; const list = kinds[l.recipe.world], c = a && a.changes && a.changes.find(c => c && c.level === i && Array.isArray(c.trouble)), fresh = list.filter(t => !l.recipe.trouble.includes(t));
+    if (!l.play || l.recipe.world === 'mix') return; const list = kinds[l.recipe.world], c = a && a.changes && a.changes.find(c => c && c.level === i && Array.isArray(c.trouble)), fresh = list.filter(t => !l.recipe.trouble.includes(t));
     const next = c ? few(c.trouble, list, null, 6) : !a && fresh.length ? [...l.recipe.trouble.slice(1), fresh[0]] : null; if (next && next.join() !== l.recipe.trouble.join()) { tuned[l.name] = next; swaps++; }
   });
   const byAI = changes.length > 0 || (a && swaps > 0);
@@ -163,7 +167,7 @@ function tick(t) {
 $('ago').onclick = () => { mode = 'play'; acc = 0; pressed = false; show(null); };
 $('play').onclick = openPlan; $('add').onclick = () => { rows.push({ t: '', idea: '', h: Math.min(1, free()) }); drawPlan(true); };
 $('go').onclick = () => {
-  const plan = rows.filter(r => r.t.trim()).map(r => ({ t: r.t.trim(), h: r.h, idea: r.idea })); if (!plan.length) { $('spare').textContent = 'Add at least one thing first.'; return; }
+  const plan = rows.filter(r => r.t.trim() && !needsCare(r.t)).map(r => ({ t: r.t.trim(), h: r.h, idea: r.idea })); if (!plan.length) { $('spare').textContent = 'Add at least one thing first.'; return; }
   lastPlan = plan; newDay(D ? D.day + 1 : 1, buildDay(plan), DAY - plan.reduce((a, r) => a + r.h * 60, 0), D && D.next);
 };
 $('tomorrow').onclick = openPlan; $('sameday').onclick = () => { const d = D, its = buildDay(lastPlan); newDay(d.day, its, DAY - lastPlan.reduce((a, r) => a + r.h * 60, 0), d.moved); };

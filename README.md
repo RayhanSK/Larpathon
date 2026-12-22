@@ -10,6 +10,10 @@ You give each task some time. One hour is one minute of play. At the end you see
 2. **It interrupts your day.** It invents things you did not plan for, such as a parent sending you out for milk, to suit the day you planned.
 3. **It plans tomorrow against you.** It reads where you waited, landed and died, and how long things took against your plan, then changes the levels.
 
+When nothing fits, the model invents a new small game from rules: how you move, the goal, what gets in the way and a twist. A bot plays it first.
+
+If someone types something about hurting themselves, the game makes no level and shows where to get support.
+
 The model returns a recipe, never code. The game checks every value, and a bot plays every AI-made jumping level, the gym and any new traps before you see them. If no model answers, ready-made levels are used.
 
 ## Run it
