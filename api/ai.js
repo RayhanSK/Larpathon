@@ -20,7 +20,7 @@ async function think(system, user, good) {
   const ready = PROVIDERS.filter(p => process.env[p.key]); if (!ready.length) throw new Error('No API key is set');
   const why = [];
   for (const p of ready) try {
-    const t = await p.call(system, user, AbortSignal.timeout(14000)), a = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+    const t = await p.call(system, user, AbortSignal.timeout(7000)), a = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
     if (!good(a)) throw new Error('unusable recipe, world ' + String(a.world).slice(0, 20)); console.log(p.name, 'answered'); return a;
   } catch (e) { console.error(p.name, e.message); why.push(`${p.name}: ${e.name === 'SyntaxError' ? 'broken JSON' : e.name === 'TimeoutError' ? 'too slow' : /^(returned|unusable)/.test(e.message) ? e.message : e.name}`); }
   throw Object.assign(new Error('Every model failed'), { why });

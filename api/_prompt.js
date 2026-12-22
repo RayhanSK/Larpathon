@@ -18,7 +18,7 @@ RULES
 
 EVERY RECIPE HAS
 world: shop, road, desk, pitch, hoop, bat, counter, setup, trail, building or story.
-line: one plain sentence, under 90 characters, saying what this level is and what tends to go wrong with it. Don't give away when things happen.
+line: one plain sentence, under 90 characters, saying what this level is and what tends to go wrong with it. Mention only things this recipe really contains: if the line says the milk is missing, soldout must be in trouble. Don't give away when things happen.
 miss: a plain phrase for not finishing it, under 30 characters, such as "Missed the bus".
 look: mint, pink, sand, violet or sky.
 
@@ -47,7 +47,7 @@ items: 4 to 6 of {"name","icon","food"}, the FIRST being what everything else go
 trouble, 3 to 5 of: wind, crow (steals food), dog (runs through it), ball (a stray ball hits it), forgot (one thing is far away). Indoors use only dog, ball, forgot.
 
 STORY: when the goal is a situation with different stages, such as a picnic, a date, a wedding, moving house or hosting a party. A simple errand is never a story.
-chapters: 2 or 3 complete recipes from the worlds above (never story or building), in the order they'd really happen, each with its own name, miss and look. Every chapter must be about THIS situation, and things must carry over: what they buy in chapter one is what they set up later. Use 4 items in a shop chapter.
+chapters: 2 or 3 complete recipes from the worlds above (never story or building), in the order they'd really happen, each with its own name, miss and look. The last chapter must be the thing itself, never the journey to it: a proposal ends with setting up the proposal, not with the drive. Use setup or trail for that moment. Every chapter must be about THIS situation, and things must carry over: what they buy in chapter one is what they set up later. Use 4 items in a shop chapter.
 
 COUNTER: stand in lines at counters and get everything signed. For banks, clinics, salons, bills, fees, passports, college offices and government offices.
 place: name on the wall, under 24 characters. steps: 4 real steps in order, under 18 characters each.
