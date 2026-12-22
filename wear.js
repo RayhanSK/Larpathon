@@ -5,7 +5,7 @@ const OUTFITS = {
   school: { shirt: '#fffdf5', legs: '#2c4a7c', tie: '#2c4a7c', bag: 1 }, worker: { shirt: '#f08a24', legs: '#3b4252', hat: '#ffd23f', trim: '#fff3b0' }, pyjamas: { shirt: '#8fa8e0', legs: '#8fa8e0', stripes: '#dfe7ff' }, hero: { shirt: '#128277', legs: '#1d2b3a', scarf: '#ffd23f', mask: '#ffd23f' },
 };
 const WORLD_WEAR = { swing: 'hero', pitch: 'sporty', hoop: 'sporty', bat: 'sporty' };
-function outfit() { const l = W && W.level, r = l && l.recipe; return OUTFITS[r && OUTFITS[r.outfit] ? r.outfit : r && r.look === 'gym' ? 'sporty' : l && l.wear || WORLD_WEAR[r && r.world] || 'casual']; }
+function outfit() { const l = W && W.level, r = l && l.recipe; if (r && r.colours) return heroWear(r.colours); return OUTFITS[r && OUTFITS[r.outfit] ? r.outfit : r && r.look === 'gym' ? 'sporty' : l && l.wear || WORLD_WEAR[r && r.world] || 'casual']; }
 function wearFor(t) { // by keyword, when there's no AI
   return /wedding|puja|pooja|diwali|eid|mehendi|sangeet|temple|festival/.test(t) ? 'kurta' : /office|meeting|manager|interview|present|client|boss|propose|date\b|work\b/.test(t) ? 'suit' : /be a doctor|surgeon|nurse/.test(t) ? 'coat' : /cook|bake|chef|kitchen/.test(t) ? 'apron' : /school|class|exam/.test(t) ? 'school' : /build|repair|paint|plumb|engineer|construction/.test(t) ? 'worker' : /run|jog|yoga|swim|train|workout/.test(t) ? 'sporty' : null;
 }
